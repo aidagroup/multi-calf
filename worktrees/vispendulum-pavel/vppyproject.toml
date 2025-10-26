@@ -1,0 +1,36 @@
+[project]
+name = "visualrl"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Pavel Osinenko", email = "osinenkop@yandex.ru"}
+]
+requires-python = ">=3.11"
+dependencies = [
+    "gymnasium==0.29.0",
+    "matplotlib==3.9.2",
+    "numpy==1.26.4",
+    "pandas==2.2.3",
+    "pygame==2.6.1",
+    "pyparsing==3.2.0",
+    "PyQt5==5.15.11",
+    "PyQt5-Qt5==5.15.15",
+    "PyQt5_sip==12.15.0",
+    "scipy==1.14.1",
+    "six==1.16.0",
+    "stable_baselines3==2.3.2",
+    "sympy==1.13.1",
+    "torch==2.5.1",
+    "mlflow==2.18.0",
+    "opencv-python==4.9.0.80",
+]
+
+[tool.poetry]
+packages = [
+    { include = "src" },
+    { include = "run" }
+]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,29 +1,29 @@
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+import cv2
+import imageio
+import matplotlib
+import mlflow
 import numpy as np
 import torch
 import tyro
-import matplotlib
-import imageio
-import mlflow
-import os
-import cv2
-from pathlib import Path
-from dataclasses import dataclass, field
-from typing import Optional
 
 # Set MuJoCo to use software rendering with OSMesa before importing any mujoco-related libraries
 os.environ["MUJOCO_GL"] = "osmesa"
 
 from stable_baselines3 import PPO, TD3
-from stable_baselines3.common.utils import set_random_seed
-from stable_baselines3.common.vec_env import VecTransposeImage
-from stable_baselines3.common.vec_env import VecFrameStack
-from stable_baselines3.common.vec_env import VecNormalize
 from stable_baselines3.common.env_util import make_vec_env
-from stable_baselines3.common.vec_env import SubprocVecEnv, DummyVecEnv
+from stable_baselines3.common.utils import set_random_seed
+from stable_baselines3.common.vec_env import (
+    DummyVecEnv,
+    SubprocVecEnv,
+)
 
-from src.model import CustomCNN
-from src.utils.mlflow import mlflow_monitoring, MlflowConfig
 from src import run_path
+from src.utils.mlflow import MlflowConfig, mlflow_monitoring
 
 
 @dataclass
@@ -193,7 +193,7 @@ def main(config: EvalConfig):
     for i in range(config.n_envs):
         if config.n_envs <= 10:
             print(f"Episode {i} reward: {rewards[i]}")
-        mlflow.log_metric(f"episode_reward", rewards[i], step=i)
+        mlflow.log_metric("episode_reward", rewards[i], step=i)
     print(f"Mean reward: {np.mean(rewards)}")
     print(f"Std reward: {np.std(rewards)}")
     mlflow.log_metric("mean_reward", np.mean(rewards))

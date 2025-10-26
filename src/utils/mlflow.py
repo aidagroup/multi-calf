@@ -1,18 +1,18 @@
-import mlflow
-import numpy as np
 import os
 import sys
+from collections import defaultdict
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Tuple, Union
 
-from typing import Dict, Any, Tuple, Union, Optional, List
+import mlflow
+import numpy as np
 from stable_baselines3.common.logger import (
+    INFO,
     HumanOutputFormat,
     KVWriter,
     Logger,
-    INFO,
 )
-from collections import defaultdict
-from dataclasses import dataclass
-from typing import Optional
+
 from src import run_path
 
 
@@ -32,11 +32,9 @@ class MLflowOutputFormat(KVWriter):
         key_excluded: Dict[str, Union[str, Tuple[str, ...]]],
         step: int = 0,
     ) -> None:
-
         for (key, value), (_, excluded) in zip(
             sorted(key_values.items()), sorted(key_excluded.items())
         ):
-
             if excluded is not None and "mlflow" in excluded:
                 continue
 

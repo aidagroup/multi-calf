@@ -5,9 +5,10 @@ from pathlib import Path
 import mlflow
 import tyro
 from stable_baselines3 import PPO
-from stable_baselines3.common.callbacks import CheckpointCallback, CallbackList
+from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback
 from stable_baselines3.common.env_util import make_vec_env
-from src.utils.mlflow import MlflowConfig, mlflow_monitoring, create_mlflow_logger
+
+from src.utils.mlflow import MlflowConfig, create_mlflow_logger, mlflow_monitoring
 
 current_dir = Path(__file__).parent
 
@@ -51,6 +52,7 @@ def main(config: ExperimentConfig):
         learning_rate=config.learning_rate,
         verbose=config.verbose,
         seed=config.seed,
+        n_steps=config.n_steps,
     )
 
     model.set_logger(create_mlflow_logger())
@@ -60,7 +62,7 @@ def main(config: ExperimentConfig):
     checkpoint_callback = CheckpointCallback(
         save_freq=config.save_model_every_steps,  # Save the model periodically
         save_path=local_artifacts_path / "checkpoints",  # Directory to save the model
-        name_prefix=f"ppo_checkpoint",
+        name_prefix="ppo_checkpoint",
     )
 
     mlflow_checkpoint_callback = CheckpointCallback(

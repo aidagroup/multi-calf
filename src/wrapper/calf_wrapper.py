@@ -1,12 +1,9 @@
+from collections import deque
+from copy import copy
+
 import numpy as np
 import torch
-
 from gymnasium import Wrapper
-from stable_baselines3.common.logger import configure
-from copy import copy
-from stable_baselines3 import PPO
-from collections import deque
-from stable_baselines3.common.distributions import SquashedDiagGaussianDistribution
 
 
 class CALFWrapper(Wrapper):
@@ -216,7 +213,7 @@ class CALFWrapper(Wrapper):
 
             # Debug logs
             if self.debug and self.step_count % self.debug_every_n_steps == 0:
-                print(f"---DEBUG--- Updated alt_model <------!")
+                print("---DEBUG--- Updated alt_model <------!")
                 print(f"Policy Loss: {policy_loss.item():.4f}")
                 print(f"Value Loss: {value_loss.item():.4f}")
                 print(f"Entropy Loss: {entropy_loss.item():.4f}")
@@ -283,7 +280,6 @@ class CALFWrapper(Wrapper):
         )
 
     def debug_prints(self):
-
         self.base_value_increase_percentage = (
             self.base_value_increase_count
             * self.value_change_every_n_steps
@@ -346,7 +342,6 @@ class CALFWrapper(Wrapper):
     #             print(f"{attr}: Could not retrieve ({e})")
 
     def get_alt_action(self, obs):
-
         # Convert observation to tensor
         obs_tensor = self.alt_model.policy.obs_to_tensor(obs)[0]
 
@@ -378,7 +373,6 @@ class CALFWrapper(Wrapper):
         return alt_action
 
     def step(self, base_action):
-
         # Update value estimates every `self.value_change_every_n_steps` steps
         if self.step_count % self.value_change_every_n_steps == 0:
             self.current_base_value = self.get_base_value(self.current_obs)
@@ -419,7 +413,6 @@ class CALFWrapper(Wrapper):
         # if self.last_updated_base_value < self.last_updated_alt_value:
         # if self.current_base_value > self.current_alt_value:
         if is_base_value_increase:
-
             if np.random.random() <= self.relaxprob:
                 action = alt_action
                 self.last_action_mark = "alt"
@@ -428,7 +421,6 @@ class CALFWrapper(Wrapper):
                 self.last_action_mark = "base"
 
         else:
-
             if np.random.random() <= self.relaxprob:
                 action = base_action
                 self.last_action_mark = "base"

@@ -19,21 +19,24 @@ dependencies = [
     "stable-baselines3==2.3.2",
     "sympy==1.13.1",
     "torch==2.5.1",
-    "mlflow==2.18.0",
+    "mlflow>=2.18.0",
     "opencv-python==4.9.0.80",
     "tyro>=0.9.17",
     "black>=25.1.0",
     "imageio[ffmpeg]>=2.37.0",
     "loguru>=0.7.3",
+    "moviepy>=2.2.1",
+    "tqdm>=4.66.0",
 ]
 
 [tool.hatch.build.targets.wheel]
 packages = [
     "src",
     "run",
+    "worktrees/vispendulum-pavel/vp_run",
+    "worktrees/vispendulum-pavel/vp_src",
 ]
 
 [build-system]
 requires = ["hatchling>=1.0.0"]
 build-backend = "hatchling.build"
-

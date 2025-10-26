@@ -1,0 +1,13 @@
+# Base model gotten from visual PPO training
+python train_ppo_vispendulum.py --normalize --seed=300 --console  
+
+# Alternative model gotten from visual PPO training 
+python train_ppo_vispendulum_upswing.py --normalize --seed=400 --console
+
+# Perturb model
+python perturb_model.py "./artifacts/checkpoints_upswing_seed500/ppo_vispendulum_131072_steps.zip" --factor=-0.02
+
+# Batch evaluation
+source batch_eval.sh  
+
+# Then, analyze.ipynb

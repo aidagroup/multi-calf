@@ -1,17 +1,13 @@
 __credits__ = ["Carlos Luis, Pavel Osinenko"]
 
-import numpy as np
-import gymnasium as gym
-import matplotlib.pyplot as plt
-
 from os import path
 from typing import Optional
-from gymnasium import spaces
+
+import gymnasium as gym
+import numpy as np
+from gymnasium import spaces  # Import spaces to define the observation space
 from gymnasium.envs.classic_control import utils
 from gymnasium.error import DependencyNotInstalled
-from gymnasium import spaces  # Import spaces to define the observation space
-from typing import Optional
-
 
 DEFAULT_X = np.pi
 DEFAULT_Y = 1.0
@@ -32,18 +28,24 @@ class VisualPendulum(gym.Env):
         render_mode: Optional[str] = "rgb_array",
         g: float = 10.0,
         costs_coefs: tuple[float, float, float] = (1.0, 0.1, 0.001),
+        dt: float = 0.05,
+        max_speed: float = 8,
+        max_torque: float = 2.0,
+        m: float = 1.0,
+        l: float = 1.0,
+        screen_dim: int = 500,
     ):
-        self.max_speed = 8
-        self.max_torque = 2.0
-        self.dt = 0.05
+        self.max_speed = max_speed
+        self.max_torque = max_torque
+        self.dt = dt
         self.g = g
-        self.m = 1.0
-        self.l = 1.0
+        self.m = m
+        self.l = l
 
         self.render_mode = render_mode
         self.costs_coefs = costs_coefs
 
-        self.screen_dim = 512
+        self.screen_dim = screen_dim
         self.screen = None
         self.clock = None
         self.isopen = True
@@ -94,14 +96,15 @@ class VisualPendulum(gym.Env):
         self.state = np.array([newth, newthdot])
         self.last_u = u
 
-        # Get observation (image)
-        obs = self._render_without_arrow()
+        # Render to image for rgb_array mode (parallelizable semantics)
+        obs = self.render()
 
         # Ensure costs is a scalar
         if isinstance(costs, np.ndarray):
             costs = float(costs)
 
-        return obs, -costs, False, False, {}
+        info = {"state": np.asarray(self.state, dtype=np.float32).copy()}
+        return obs, -costs, False, False, info
 
     def reset(self, *, seed: Optional[int] = None, options: Optional[dict] = None):
         super().reset(seed=seed)
@@ -119,8 +122,8 @@ class VisualPendulum(gym.Env):
         self.state = self.np_random.uniform(low=low, high=high)
         self.last_u = None
 
-        # Get observation (image)
-        obs = self._render_without_arrow()
+        # Render to image for rgb_array mode (parallelizable semantics)
+        obs = self.render()
 
         # Ensure observation is properly shaped
         if obs is None:
@@ -139,6 +142,10 @@ class VisualPendulum(gym.Env):
         """Get the raw state observation (not used for agent, only for debugging)"""
         theta, thetadot = self.state
         return np.array([np.cos(theta), np.sin(theta), thetadot], dtype=np.float32)
+
+    def get_state(self):
+        """Return the underlying angle and angular velocity."""
+        return np.array(self.state, dtype=np.float32)
 
     def _render_without_arrow(self):
         """Render the environment without the torque arrow"""
@@ -319,7 +326,7 @@ class VisualPendulum(gym.Env):
             )
 
     def render(self):
-        return self._render_with_arrow()
+        return self._render_without_arrow()
 
     def close(self):
         if self.screen is not None:

@@ -1,12 +1,10 @@
-import numpy as np
-import gymnasium as gym
-import cv2
-import matplotlib.pyplot as plt
-
 from collections import deque
+
+import cv2
+import gymnasium as gym
+import numpy as np
+from gymnasium import ObservationWrapper, Wrapper
 from gymnasium.spaces import Box
-from gymnasium import ObservationWrapper
-from gymnasium import Wrapper
 
 
 class AddTruncatedFlagWrapper(Wrapper):

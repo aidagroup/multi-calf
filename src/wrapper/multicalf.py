@@ -1,10 +1,11 @@
-from gymnasium import Wrapper
+from abc import ABC, abstractmethod
+from typing import Optional, Union
+
 import numpy as np
 import torch
-from abc import ABC, abstractmethod
-from stable_baselines3.common.vec_env import VecEnv
+from gymnasium import Wrapper
 from stable_baselines3 import PPO, TD3
-from typing import Optional, Union
+from stable_baselines3.common.vec_env import VecEnv
 
 
 class WrappedAgent(ABC):

@@ -1,28 +1,29 @@
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Literal, Optional
+
+import cv2
+import imageio
+import mlflow
 import numpy as np
 import torch
 import tyro
-import imageio
-import mlflow
-import os
-from pathlib import Path
-from dataclasses import dataclass, field
-from typing import Optional, Union, Literal
 from loguru import logger
-import cv2
 
 # Set MuJoCo to use software rendering with OSMesa before importing any mujoco-related libraries
 os.environ["MUJOCO_GL"] = "osmesa"
 
 from stable_baselines3 import PPO, TD3
-from stable_baselines3.common.utils import set_random_seed
-from stable_baselines3.common.vec_env import VecTransposeImage
-from stable_baselines3.common.vec_env import VecFrameStack
-from stable_baselines3.common.vec_env import VecNormalize
 from stable_baselines3.common.env_util import make_vec_env
-from stable_baselines3.common.vec_env import SubprocVecEnv, DummyVecEnv
+from stable_baselines3.common.utils import set_random_seed
+from stable_baselines3.common.vec_env import (
+    DummyVecEnv,
+    SubprocVecEnv,
+)
 
-from src.utils.mlflow import mlflow_monitoring, MlflowConfig
 from src import run_path
+from src.utils.mlflow import MlflowConfig, mlflow_monitoring
 from src.wrapper.multicalf import MultiCALFWrapper
 
 
@@ -113,8 +114,6 @@ def main(config: EvalConfig):
     env_for_rendering = env
 
     logger.info(f"Loading base model from: {config.base_checkpoint_path}")
-    model_class = PPO if config.model_type == "PPO" else TD3
-    custom_objects = {}
 
     if config.base_checkpoint_path.name.startswith("ppo"):
         base_model = PPO.load(
@@ -273,10 +272,10 @@ def main(config: EvalConfig):
         logger.info(f"Environment {i} metrics:")
         logger.info(f"  Total reward: {rewards[i]}")
         logger.info(
-            f"  Base action applied: {base_action_applied_counts[i]}/{config.n_steps} ({base_action_applied_counts[i]/config.n_steps:.2%})"
+            f"  Base action applied: {base_action_applied_counts[i]}/{config.n_steps} ({base_action_applied_counts[i] / config.n_steps:.2%})"
         )
         logger.info(
-            f"  Value increases: {increase_happened_counts[i]}/{config.n_steps} ({increase_happened_counts[i]/config.n_steps:.2%})"
+            f"  Value increases: {increase_happened_counts[i]}/{config.n_steps} ({increase_happened_counts[i] / config.n_steps:.2%})"
         )
 
         mlflow.log_metric(f"env_{i}_total_reward", rewards[i])

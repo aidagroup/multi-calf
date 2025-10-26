@@ -1,14 +1,14 @@
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Union, Tuple
 
 import mlflow
 import tyro
 from stable_baselines3 import TD3
-from stable_baselines3.common.callbacks import CheckpointCallback, CallbackList
+from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback
 from stable_baselines3.common.env_util import make_vec_env
-from src.utils.mlflow import MlflowConfig, mlflow_monitoring, create_mlflow_logger
+
+from src.utils.mlflow import MlflowConfig, create_mlflow_logger, mlflow_monitoring
 
 current_dir = Path(__file__).parent
 
@@ -75,7 +75,7 @@ def main(config: ExperimentConfig):
     checkpoint_callback = CheckpointCallback(
         save_freq=config.save_model_every_steps,  # Save the model periodically
         save_path=local_artifacts_path / "checkpoints",  # Directory to save the model
-        name_prefix=f"td3_checkpoint",
+        name_prefix="td3_checkpoint",
     )
 
     mlflow_checkpoint_callback = CheckpointCallback(
